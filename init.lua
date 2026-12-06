@@ -533,6 +533,8 @@ require("noice").setup({
       filter = { any = {
         { event = "msg_show", find = "treesitter/install.*[Ee]rr" },
         { event = "notify", find = "treesitter/install.*[Ee]rr" },
+        { event = "msg_show", find = "treesitter/install.*%d+/%d+" },  -- el resumen (24/24)
+        { event = "notify", find = "treesitter/install.*%d+/%d+" },
       } },
       view = "notify",
     },
