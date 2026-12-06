@@ -527,13 +527,21 @@ require("noice").setup({
     signature = { enabled = false }, -- la firma la muestra blink
   },
   routes = {
-    -- Los avisos de Treesitter ("Downloading…", "Compiling parser") en chiquito, abajo a la derecha
+    -- Treesitter: los errores sí se muestran; el resto ("Downloading…", "Installing parser",
+    -- "Language installed", uno por lenguaje) se oculta. Al terminar sale un resumen.
+    {
+      filter = { any = {
+        { event = "msg_show", find = "treesitter/install.*[Ee]rr" },
+        { event = "notify", find = "treesitter/install.*[Ee]rr" },
+      } },
+      view = "notify",
+    },
     {
       filter = { any = {
         { event = "msg_show", find = "treesitter/install" },
         { event = "notify", find = "treesitter/install" },
       } },
-      view = "mini",
+      opts = { skip = true },
     },
   },
   presets = {
