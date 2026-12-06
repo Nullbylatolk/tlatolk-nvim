@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/rayos.svg" alt="tlatolk-nvim" width="100%"></p>
+
 # tlatolk-nvim
 
 Un entorno de desarrollo completo con **Neovim 0.12+**, listo con un solo comando: editor, terminal, prompt, Node, Claude Code y un *second brain* de notas, todo con el mismo tema. Sin LazyVim ni lazy.nvim: usa el gestor de plugins integrado (`vim.pack`) y una sola configuración en `init.lua` que se puede leer de principio a fin.

@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 240" width="960" height="240" role="img" aria-label="tlatolk-nvim: rayos azules">
+  <style>
+    .fondo { fill: #061a1f; }
+    .destello { fill: #00e5ff; opacity: 0; animation: destello 4.2s infinite; }
+    .rayo { fill: none; stroke-linecap: round; stroke-linejoin: round; opacity: 0; }
+    .nucleo { stroke: #e6fdff; stroke-width: 2.2; }
+    .halo { stroke: #00e5ff; stroke-width: 7; filter: url(#brillo); }
+    .r1 { animation: rayo 4.2s infinite 0s; }
+    .r2 { animation: rayo 4.2s infinite 1.35s; }
+    .r3 { animation: rayo 4.2s infinite 2.6s; }
+    .r4 { animation: rayo 4.2s infinite 3.3s; }
+    .titulo { font: 700 54px ui-monospace, "JetBrains Mono", "Cascadia Code", Menlo, Consolas, monospace; fill: #cdeff2; letter-spacing: 2px; }
+    .acento { fill: #00e5ff; }
+    .sub { font: 400 17px ui-monospace, "JetBrains Mono", Menlo, Consolas, monospace; fill: #5eead4; letter-spacing: 1px; }
+    .gota { stroke: #14b8a6; stroke-width: 2; opacity: .35; animation: lluvia 2.4s linear infinite; }
+    @keyframes rayo {
+      0%, 6% { opacity: 0; }
+      7% { opacity: 1; } 9% { opacity: .2; } 11% { opacity: 1; }
+      16% { opacity: .6; } 22%, 100% { opacity: 0; }
+    }
+    @keyframes destello {
+      0%, 6% { opacity: 0; } 7% { opacity: .10; } 11% { opacity: .14; } 20%, 100% { opacity: 0; }
+    }
+    @keyframes lluvia { from { transform: translateY(-40px); } to { transform: translateY(260px); } }
+    @media (prefers-reduced-motion: reduce) {
+      .r1, .r2, .r3, .r4, .destello, .gota { animation: none; }
+      .r1 { opacity: .9; }
+    }
+  </style>
+  <defs>
+    <filter id="brillo" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="4" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <rect class="fondo" width="960" height="240" rx="14"/>
+
+  <!-- lluvia de fondo, como la pantalla de inicio -->
+  <g>
+    <line class="gota" x1="70"  y1="0" x2="70"  y2="18" style="animation-delay:-.3s"/>
+    <line class="gota" x1="190" y1="0" x2="190" y2="14" style="animation-delay:-1.4s"/>
+    <line class="gota" x1="310" y1="0" x2="310" y2="20" style="animation-delay:-.9s"/>
+    <line class="gota" x1="420" y1="0" x2="420" y2="12" style="animation-delay:-2s"/>
+    <line class="gota" x1="560" y1="0" x2="560" y2="18" style="animation-delay:-.6s"/>
+    <line class="gota" x1="660" y1="0" x2="660" y2="14" style="animation-delay:-1.7s"/>
+    <line class="gota" x1="780" y1="0" x2="780" y2="20" style="animation-delay:-1.1s"/>
+    <line class="gota" x1="900" y1="0" x2="900" y2="12" style="animation-delay:-.2s"/>
+  </g>
+
+  <rect class="destello" width="960" height="240" rx="14"/>
+
+  <!-- rayos: cada uno con halo azul y núcleo casi blanco -->
+  <g class="rayo r1">
+    <polyline class="halo"   points="120,0 104,52 128,58 96,124 122,128 88,206"/>
+    <polyline class="nucleo" points="120,0 104,52 128,58 96,124 122,128 88,206"/>
+    <polyline class="nucleo" points="128,58 150,92 142,112" style="stroke:#7df3ff;stroke-width:1.6"/>
+  </g>
+  <g class="rayo r2">
+    <polyline class="halo"   points="842,0 858,44 834,52 868,118 840,124 872,190"/>
+    <polyline class="nucleo" points="842,0 858,44 834,52 868,118 840,124 872,190"/>
+    <polyline class="nucleo" points="834,52 806,86 814,104" style="stroke:#7df3ff;stroke-width:1.6"/>
+  </g>
+  <g class="rayo r3">
+    <polyline class="halo"   points="236,0 226,34 244,40 222,86"/>
+    <polyline class="nucleo" points="236,0 226,34 244,40 222,86"/>
+  </g>
+  <g class="rayo r4">
+    <polyline class="halo"   points="726,0 738,30 720,36 744,80"/>
+    <polyline class="nucleo" points="726,0 738,30 720,36 744,80"/>
+  </g>
+
+  <text class="titulo" x="480" y="128" text-anchor="middle">tlatolk<tspan class="acento">-nvim</tspan></text>
+  <text class="sub" x="480" y="166" text-anchor="middle">neovim · terminal · second brain — con tu nombre y tu tema</text>
+</svg>
