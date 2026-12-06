@@ -1492,6 +1492,7 @@ local function abrir_inicio(nuevo)
     vim.bo[buf].modifiable = true
     vim.api.nvim_buf_set_lines(buf, 0, -1, false, lineas)
     vim.bo[buf].modifiable = false
+    pcall(vim.api.nvim_win_set_cursor, w, { 1, 0 })   -- el cursor no se queda en medio del dibujo
     vim.api.nvim_buf_clear_namespace(buf, ns, 0, -1)
     for _, m in ipairs(marcas) do
       vim.api.nvim_buf_set_extmark(buf, ns, m[1], m[2], { end_col = m[3], hl_group = m[4] })
