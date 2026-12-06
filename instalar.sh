@@ -266,9 +266,17 @@ tiene claude && ok "claude instalado" || aviso "Claude Code no se pudo instalar;
 paso "Git"
 git config --global init.defaultBranch main
 git config --global core.autocrlf input    # sin los ^M de Windows
-git config --global user.name >/dev/null || aviso "Configura tu nombre: git config --global user.name \"Tu Nombre\""
-git config --global user.email >/dev/null || aviso "Configura tu correo: git config --global user.email tu@correo"
-ok "listo"
+# Sin nombre y correo, git no deja hacer commits (y el second brain hace el primero)
+if ! git config --global user.name >/dev/null; then
+  r=$(preguntar "    Tu nombre para los commits de git [$NOMBRE]: ")
+  git config --global user.name "${r:-$NOMBRE}"
+fi
+if ! git config --global user.email >/dev/null; then
+  r=$(preguntar "    Tu correo para git (el de tu cuenta de GitHub; Enter para después): ")
+  if [ -n "$r" ]; then git config --global user.email "$r"
+  else aviso "Configura tu correo: git config --global user.email tu@correo"; fi
+fi
+ok "git como $(git config --global user.name)"
 
 # ── 12. zsh + oh-my-zsh + prompt ─────────────────────────────
 paso "zsh, oh-my-zsh y el prompt"
@@ -402,9 +410,10 @@ if [ "$SB_MODO" != no ]; then
         git clone "$SB_URL" "$SB_REAL"
       fi
     else
-      # Bóveda nueva desde la plantilla, con tu nombre y zona horaria
+      # Bóveda nueva desde la plantilla, con tu nombre y zona horaria (sin pisar nada que ya exista)
       mkdir -p "$SB_REAL"
-      cp -rn "$CONF/plantillas/second-brain/." "$SB_REAL/"
+      cp -r --update=none "$CONF/plantillas/second-brain/." "$SB_REAL/" 2>/dev/null \
+        || cp -rn "$CONF/plantillas/second-brain/." "$SB_REAL/" 2>/dev/null
       for f in "$SB_REAL/CLAUDE.md" "$SB_REAL/01-YOU/identity.md"; do
         NOMBRE="$NOMBRE" ZONA="$ZONA" FECHA="$(date +%Y-%m-%d)" python3 - "$f" <<'PY'
 import os, sys
@@ -414,19 +423,25 @@ open(p, "w", encoding="utf-8").write(s)
 PY
       done
       git -C "$SB_REAL" init -q -b main
-      git -C "$SB_REAL" add -A
-      git -C "$SB_REAL" commit -qm "Bóveda inicial (tlatolk-nvim)"
-      ok "bóveda nueva en $SB_REAL"
-      if [ "$GH_OK" = true ]; then
-        r=$(preguntar "    ¿Subirla a un repo PRIVADO de tu GitHub para tenerla en todas tus máquinas? [S/n]: ")
-        if [[ ! "$r" =~ ^[nN] ]]; then
-          (cd "$SB_REAL" && gh repo create second-brain --private --source=. --remote=origin --push) \
-            && ok "subida a GitHub como second-brain (privado)" \
-            || aviso "No se pudo crear el repo; luego: cd ~/second-brain && gh repo create second-brain --private --source=. --remote=origin --push"
-        fi
-      else
-        aviso "Para tenerla en otras máquinas: gh auth login y luego  cd ~/second-brain && gh repo create second-brain --private --source=. --remote=origin --push"
+    fi
+  fi
+
+  # Primer commit de una bóveda nueva (también si una corrida anterior se quedó a medias)
+  if [ "$SB_MODO" = nuevo ] && [ -d "$SB_REAL/.git" ] && ! git -C "$SB_REAL" rev-parse -q --verify HEAD >/dev/null; then
+    git -C "$SB_REAL" add -A
+    git -C "$SB_REAL" -c user.name="$(git config user.name || echo "$NOMBRE")" \
+      -c user.email="$(git config user.email || echo "$USER@localhost")" \
+      commit -qm "Bóveda inicial (tlatolk-nvim)"
+    ok "bóveda nueva en $SB_REAL"
+    if [ "$GH_OK" = true ]; then
+      r=$(preguntar "    ¿Subirla a un repo PRIVADO de tu GitHub para tenerla en todas tus máquinas? [S/n]: ")
+      if [[ ! "$r" =~ ^[nN] ]]; then
+        (cd "$SB_REAL" && gh repo create second-brain --private --source=. --remote=origin --push) \
+          && ok "subida a GitHub como second-brain (privado)" \
+          || aviso "No se pudo crear el repo; luego: cd ~/second-brain && gh repo create second-brain --private --source=. --remote=origin --push"
       fi
+    else
+      aviso "Para tenerla en otras máquinas: gh auth login y luego  cd ~/second-brain && gh repo create second-brain --private --source=. --remote=origin --push"
     fi
   fi
   if [ "$SB_REAL" != "$SB_DIR" ] && [ -d "$SB_REAL/.git" ]; then
