@@ -346,13 +346,15 @@ if [ "$ES_WSL" = true ]; then
   if [ -n "$WIN_HOME" ] && [ -d "$WIN_HOME/AppData/Local" ]; then
     FRAG="$WIN_HOME/AppData/Local/Microsoft/Windows Terminal/Fragments/tlatolk"
     mkdir -p "$FRAG"
-    python3 - "$FRAG/tlatolk.json" "${WSL_DISTRO_NAME:-Ubuntu}" "$TEMA" "${PALETA[@]}" <<PY
+    # Un archivo por distro: así instalarlo en otra distro no borra el perfil de esta
+    rm -f "$FRAG/tlatolk.json"   # nombre viejo, compartido por todas las distros
+    python3 - "$FRAG/${WSL_DISTRO_NAME:-Ubuntu}.json" "${WSL_DISTRO_NAME:-Ubuntu}" "$TEMA" "${PALETA[@]}" <<PY
 import json, sys
 destino, distro, tema, *p = sys.argv[1:]
 nombres = ["black", "red", "green", "yellow", "blue", "purple", "cyan", "white",
            "brightBlack", "brightRed", "brightGreen", "brightYellow", "brightBlue",
            "brightPurple", "brightCyan", "brightWhite"]
-esquema = {"name": "Tlatolk", "background": "$C_bg", "foreground": "$C_fg",
+esquema = {"name": f"Tlatolk {tema}", "background": "$C_bg", "foreground": "$C_fg",
            "cursorColor": "$C_acento", "selectionBackground": "$C_bg_sel",
            **dict(zip(nombres, p))}
 json.dump({
@@ -360,7 +362,7 @@ json.dump({
   "profiles": [{
     "name": f"{distro} · Tlatolk",
     "commandline": f"wsl.exe -d {distro} --cd ~",
-    "colorScheme": "Tlatolk",
+    "colorScheme": f"Tlatolk {tema}",
     "font": {"face": "JetBrainsMono Nerd Font", "size": 12},
     "padding": "8, 6",
   }],
