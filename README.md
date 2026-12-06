@@ -423,6 +423,24 @@ En Obsidian: **Abrir carpeta como bóveda** → `C:\Users\<usuario>\second-brain
 
 ## Solución de problemas
 
+### WSL: el perfil «… · Tlatolk» no aparece en Windows Terminal
+
+Pasa si antes **borraste** ese perfil (por ejemplo, al desinstalar la distro) y luego la volviste a instalar: Windows Terminal recuerda que lo borraste y no lo vuelve a crear, aunque el instalador sí escribió su archivo (`%LOCALAPPDATA%\Microsoft\Windows Terminal\Fragments\tlatolk\<distro>.json`).
+
+1. Cierra **todas** las ventanas de Windows Terminal.
+2. Desde otra app (por ejemplo *Windows PowerShell* del menú Inicio):
+   ```powershell
+   notepad "$env:LOCALAPPDATA\Packages\Microsoft.WindowsTerminal_8wekyb3d8bbwe\LocalState\state.json"
+   ```
+3. En la lista `"generatedProfiles"` borra la línea del perfil. Para saber cuál es, dentro de Ubuntu:
+   ```bash
+   python3 -c 'import uuid,hashlib,os
+def u5(ns,n):
+  b=bytearray(hashlib.sha1(ns.bytes+n.encode("utf-16-le")).digest()[:16]); b[6]=b[6]&15|80; b[8]=b[8]&63|128; return uuid.UUID(bytes=bytes(b))
+print(u5(u5(uuid.UUID("f65ddb7e-706b-4499-8a50-40313caf510a"),"tlatolk"), os.environ["WSL_DISTRO_NAME"]+" · Tlatolk"))'
+   ```
+4. Guarda y abre Windows Terminal.
+
 ### `module 'snacks' not found` (u otro plugin) al primer arranque
 
 El plugin no terminó de descargarse. Sal con `:qa!` y vuelve a abrir. Si sigue:
