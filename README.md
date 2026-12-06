@@ -8,12 +8,14 @@ Al instalarlo te pregunta:
 
 1. **Tu nombre**, que sale en grande (con `figlet`) al abrir Neovim, sobre una lluvia animada.
 2. **Tu tema**, que se aplica a Neovim, a la terminal (Ghostty o Windows Terminal) y al prompt de zsh.
-3. **Tu second brain**: crear uno nuevo, usar uno que ya tengas en git, o ninguno.
+3. **El fondo animado** de la pantalla de inicio: lluvia, montañas, ciudad o jardín zen.
+4. **Tu second brain**: crear uno nuevo, usar uno que ya tengas en git, o ninguno.
 
 ## Contenido
 
 - [Instalación](#instalación)
 - [Temas](#temas)
+- [Fondos del inicio](#fondos-del-inicio)
 - [Qué incluye](#qué-incluye)
 - [Second brain](#second-brain)
 - [Atajos](#atajos)
@@ -31,7 +33,7 @@ Funciona en **Ubuntu** (24.04 o más nueva, también dentro de WSL) y **Fedora**
 curl -fsSL https://raw.githubusercontent.com/Nullbylatolk/tlatolk-nvim/main/instalar.sh | bash
 ```
 
-Pide tu contraseña de `sudo` para los paquetes del sistema y hace tres preguntas. Se puede correr las veces que quieras: lo que ya está instalado se salta. Al final te dice qué falta hacer a mano (por ejemplo `gh auth login`).
+Pide tu contraseña de `sudo` para los paquetes del sistema y hace cuatro preguntas. Se puede correr las veces que quieras: lo que ya está instalado se salta. Al final te dice qué falta hacer a mano (por ejemplo `gh auth login`).
 
 Después abre una terminal nueva y escribe `nvim`. La primera vez acepta instalar los plugins, espera a que terminen, sal con `:qa` y vuelve a abrir.
 
@@ -58,6 +60,21 @@ En **Windows** todo corre dentro de Ubuntu en WSL; si nunca has configurado WSL,
 Todos están en `temas.json`. Cada tema define el fondo, tres tonos de acento, el texto y un color de contraste para los textos entre comillas; Neovim, la terminal y el prompt leen el mismo archivo. Para cambiar de tema: `bash ~/.config/nvim/instalar.sh --perfil`.
 
 Para crear el tuyo, copia un tema dentro de `temas.json`, cámbiale el nombre y los colores, y elígelo con `--perfil`.
+
+---
+
+## Fondos del inicio
+
+Al abrir `nvim` sin archivo, tu nombre aparece sobre un fondo animado con los colores de tu tema:
+
+| Fondo | Qué se ve |
+|---|---|
+| `lluvia` | Gotas que caen a distintas velocidades |
+| `montanas` | Dos cordilleras con nieve en las cimas, estrellas que titilan, luna y estrellas fugaces |
+| `ciudad` | Edificios de noche con ventanas que se prenden y apagan, y una antena que parpadea |
+| `zen` | Arena rastrillada que ondula, piedras con círculos alrededor y pétalos que caen |
+
+En la pantalla de inicio, `c` cambia de fondo para probarlos. El que sale siempre se elige con `bash ~/.config/nvim/instalar.sh --perfil`.
 
 ---
 
@@ -277,7 +294,7 @@ Los archivos que Claude modifica se recargan solos al volver al editor.
 
 ## Cambiar tu perfil y actualizar
 
-**Cambiar nombre, tema o second brain:**
+**Cambiar nombre, tema, fondo o second brain:**
 
 ```bash
 bash ~/.config/nvim/instalar.sh --perfil

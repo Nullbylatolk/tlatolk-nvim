@@ -67,7 +67,7 @@ vim.pack.add({
 
 -- ── Perfil y tema ────────────────────────────────────────────
 -- perfil.lua (lo genera instalar.sh, no se sube al repo):
---   return { nombre = "TU NOMBRE", tema = "cyan", logo = { ... }, second_brain = "~/second-brain" }
+--   return { nombre = "TU NOMBRE", tema = "cyan", fondo = "lluvia", logo = { ... }, second_brain = "~/second-brain" }
 -- Los temas están en temas.json: cyan, violeta, verde, ambar, rosa, bosque, carmesi.
 local CONFIG = vim.fn.stdpath("config")
 local ok_perfil, perfil = pcall(dofile, CONFIG .. "/perfil.lua")
@@ -257,6 +257,17 @@ vim.api.nvim_create_autocmd("ColorScheme", {
     hl("LluviaCabeza", { fg = c.acento })
     hl("LluviaCola",   { fg = c.acento2 })
     hl("LluviaFin",    { fg = c.muted })
+    -- Fondos del inicio (montañas, ciudad, zen)
+    hl("FondoBrillo",  { fg = c.acento })
+    hl("FondoMedio",   { fg = c.acento2 })
+    hl("FondoTenue",   { fg = c.muted })
+    hl("FondoTexto",   { fg = c.fg })
+    hl("FondoCalido",  { fg = c.contraste })
+    hl("FondoSombra",  { fg = c.bg_sel })
+    hl("FondoCalidoSombra", { fg = c.contraste, bg = c.bg_sel })
+    hl("FondoTenueSombra",  { fg = c.muted, bg = c.bg_sel })
+    hl("FondoPiedra",  { fg = c.punct })
+    hl("FondoAlerta",  { fg = c.red })
     hl("InicioPie",    { fg = c.muted, italic = true })
   end,
 })
@@ -875,6 +886,229 @@ end, { desc = "Claude en el second brain" })
 -- ── Pantalla de inicio: tu nombre con lluvia animada ─────────
 vim.opt.shortmess:append("I") -- quita la pantalla de bienvenida de Neovim
 
+-- ── Fondos animados del inicio ───────────────────────────────
+-- lluvia · montanas · ciudad · zen. Cada uno dibuja en el lienzo (H filas x W
+-- columnas de celdas { carácter, grupo de color }) y guarda su estado en `est`,
+-- que se reinicia al cambiar el tamaño de la ventana o de fondo.
+local FONDOS = {}
+local ORDEN_FONDOS = { "lluvia", "montanas", "ciudad", "zen" }
+
+local function poner(lz, W, H, r, col, ch, grupo)
+  if r >= 1 and r <= H and col >= 1 and col <= W then lz[r][col] = { ch, grupo } end
+end
+
+-- Estrellas: posiciones al azar en la parte de arriba, cada una titila a su ritmo
+local function estrellas(est, W, H, alto, densidad)
+  if not est.estrellas then
+    est.estrellas = {}
+    for _ = 1, math.floor(W * alto / densidad) do
+      table.insert(est.estrellas, { x = math.random(1, W), y = math.random(1, math.max(1, alto)),
+        fase = math.random() * 6.28, vel = 0.04 + math.random() * 0.12 })
+    end
+  end
+  return est.estrellas
+end
+
+local function dibujar_estrellas(lz, W, H, est)
+  for _, e in ipairs(est.estrellas) do
+    local b = math.sin(est.t * e.vel + e.fase)
+    if b > 0.55 then poner(lz, W, H, e.y, e.x, "*", "FondoBrillo")
+    elseif b > -0.3 then poner(lz, W, H, e.y, e.x, "·", "FondoMedio")
+    else poner(lz, W, H, e.y, e.x, ".", "FondoTenue") end
+  end
+end
+
+-- Lluvia (el fondo original)
+function FONDOS.lluvia(lz, W, H, est)
+  est.gotas = est.gotas or {}
+  local gotas = est.gotas
+  while #gotas < math.floor(W / 3) do
+    table.insert(gotas, { x = math.random(1, W), y = math.random(-H, 0) + 0.0,
+      vel = math.random(4, 12) / 10, largo = math.random(3, 7) })
+  end
+  for _, g in ipairs(gotas) do
+    g.y = g.y + g.vel
+    if g.y - g.largo > H then g.x, g.y = math.random(1, W), math.random(-10, 0) + 0.0 end
+    for i = 0, g.largo - 1 do
+      local r = math.floor(g.y) - i
+      if i == 0 then poner(lz, W, H, r, g.x, "|", "LluviaCabeza")
+      elseif i < g.largo / 2 then poner(lz, W, H, r, g.x, ":", "LluviaCola")
+      else poner(lz, W, H, r, g.x, ".", "LluviaFin") end
+    end
+  end
+end
+
+-- Montañas de noche: dos cordilleras, nieve en las cimas, luna y estrellas fugaces
+function FONDOS.montanas(lz, W, H, est)
+  if not est.lejos then
+    local s = math.random() * 10
+    local function cordillera(base, amp, sem)
+      local alt = {}
+      for x = 1, W + 1 do
+        local v = math.sin(x / (8 + sem % 3) + sem) * 0.45
+          + math.sin(x / (3.7 + sem % 2) + sem * 2) * 0.2
+          + math.sin(x / (19 + sem % 5)) * 0.55
+          + math.sin(x / 1.9 + sem * 3) * 0.12
+        alt[x] = math.max(1, math.floor(base + amp * v))
+      end
+      return alt
+    end
+    est.lejos = cordillera(H * 0.42, H * 0.18, s)
+    est.cerca = cordillera(H * 0.24, H * 0.10, s + 3.3)
+    estrellas(est, W, H, math.floor(H * 0.55), 45)
+  end
+  dibujar_estrellas(lz, W, H, est)
+
+  -- Luna
+  local lx, ly = math.floor(W * 0.82), math.max(2, math.floor(H * 0.12))
+  poner(lz, W, H, ly, lx, "(", "FondoCalido")
+  poner(lz, W, H, ly, lx + 1, ")", "FondoCalido")
+
+  -- Estrella fugaz de vez en cuando
+  if not est.fugaz and math.random() < 0.012 then
+    est.fugaz = { x = math.random(1, math.floor(W * 0.7)), y = 1, vida = 0 }
+  end
+  if est.fugaz then
+    local f = est.fugaz
+    for i = 0, 4 do
+      poner(lz, W, H, f.y, f.x - i * 2, i == 0 and "*" or "-", i == 0 and "FondoBrillo" or "FondoMedio")
+    end
+    f.x, f.vida = f.x + 3, f.vida + 1
+    if f.vida % 2 == 0 then f.y = f.y + 1 end
+    if f.vida > 14 then est.fugaz = nil end
+  end
+
+  -- Cordillera de atrás (tenue, con nieve) y la de adelante (más fuerte)
+  local function pintar(alt, relleno, grupo, plano, grupo_cima, nieve)
+    for x = 1, W do
+      local top = H - alt[x] + 1
+      for r = top, H do poner(lz, W, H, r, x, relleno, grupo) end
+      local ch = alt[x + 1] > alt[x] and "/" or (alt[x + 1] < alt[x] and "\\" or plano)
+      local g = grupo_cima
+      -- Nieve solo en las cimas (más alto que a la izquierda y no más bajo que a la derecha)
+      if nieve and x > 1 and alt[x] > alt[x - 1] and alt[x] >= alt[x + 1] then ch, g = "^", "FondoTexto" end
+      poner(lz, W, H, top, x, ch, g)
+    end
+  end
+  pintar(est.lejos, "░", "FondoTenue", "‾", "FondoTenue", true)
+  pintar(est.cerca, "▒", "FondoMedio", "_", "FondoBrillo", false)
+end
+
+-- Ciudad de noche: edificios con ventanas que se prenden y apagan
+function FONDOS.ciudad(lz, W, H, est)
+  if not est.edificios then
+    est.edificios = {}
+    local x = 1
+    while x <= W do
+      local w = math.random(5, 11)
+      local h = math.random(math.floor(H * 0.18), math.floor(H * 0.5))
+      local e = { x = x, w = w, h = h, ventanas = {} }
+      for r = 2, h - 1, 2 do
+        for cc = 2, w - 1, 2 do
+          table.insert(e.ventanas, { r = r, c = cc, on = math.random() < 0.3 })
+        end
+      end
+      table.insert(est.edificios, e)
+      x = x + w + math.random(0, 2)
+    end
+    -- La antena va en el edificio más alto
+    local alto = est.edificios[1]
+    for _, e in ipairs(est.edificios) do if e.h > alto.h then alto = e end end
+    est.antena = alto
+    estrellas(est, W, H, math.floor(H * 0.45), 70)
+  end
+  dibujar_estrellas(lz, W, H, est)
+
+  for _, e in ipairs(est.edificios) do
+    local top = H - e.h + 1
+    for r = top, H do
+      for cc = e.x, e.x + e.w - 1 do poner(lz, W, H, r, cc, "█", "FondoSombra") end
+    end
+    for cc = e.x, e.x + e.w - 1 do poner(lz, W, H, top, cc, "▄", "FondoTenue") end
+    for _, v in ipairs(e.ventanas) do
+      if math.random() < 0.004 then v.on = not v.on end
+      poner(lz, W, H, top + v.r, e.x + v.c - 1, "▪", v.on and "FondoCalidoSombra" or "FondoTenueSombra")
+    end
+  end
+
+  -- Antena con luz que parpadea
+  local a = est.antena
+  local ax, atop = a.x + math.floor(a.w / 2), H - a.h
+  poner(lz, W, H, atop, ax, "|", "FondoTenue")
+  poner(lz, W, H, atop - 1, ax, "|", "FondoTenue")
+  poner(lz, W, H, atop - 2, ax, "•", (est.t % 20) < 10 and "FondoAlerta" or "FondoTenue")
+end
+
+-- Jardín zen: arena rastrillada que ondula, piedras con círculos y pétalos que caen
+function FONDOS.zen(lz, W, H, est)
+  if not est.piedras then
+    est.piedras = {}
+    for i = 1, 3 do
+      table.insert(est.piedras, {
+        x = math.floor(W * ({ 0.12, 0.86, 0.72 })[i]),
+        y = math.floor(H * ({ 0.7, 0.3, 0.82 })[i]),
+        r = math.random(1, 2),
+      })
+    end
+    est.petalos = {}
+  end
+
+  -- Arena: renglones ondulados que se mueven muy despacio
+  for r = 2, H, 2 do
+    for x = 1, W do
+      local v = math.sin(x / 7 + r * 0.6 + est.t * 0.025)
+      poner(lz, W, H, r, x, v > 0.2 and "~" or "-", "FondoTenue")
+    end
+  end
+
+  -- Piedras y los círculos rastrillados alrededor (las celdas son el doble de altas que anchas)
+  for _, p in ipairs(est.piedras) do
+    local radio = p.r + 4
+    for r = p.y - radio, p.y + radio do
+      for x = p.x - radio * 2, p.x + radio * 2 do
+        local dx, dy = (x - p.x) / 2, r - p.y
+        local d = math.sqrt(dx * dx + dy * dy)
+        if d <= p.r + 0.4 then
+          poner(lz, W, H, r, x, "█", "FondoPiedra")
+        elseif d < radio + 0.5 then
+          poner(lz, W, H, r, x, " ", nil)            -- limpia la arena alrededor
+          local k = d - p.r
+          if math.abs(k - math.floor(k + 0.5)) < 0.28 and math.floor(k + 0.5) % 2 == 0 then
+            local ang = (math.deg(math.atan2(dy, dx)) + 360) % 180
+            local ch = (ang < 22.5 or ang >= 157.5) and "|"
+              or (ang < 67.5 and "/") or (ang < 112.5 and "-") or "\\"
+            poner(lz, W, H, r, x, ch, "FondoMedio")
+          end
+        end
+      end
+    end
+  end
+
+  -- Pétalos que caen con un leve vaivén
+  while #est.petalos < math.max(4, math.floor(W / 18)) do
+    table.insert(est.petalos, { x = math.random(1, W) + 0.0, y = math.random(-H, 0) + 0.0,
+      vel = 0.15 + math.random() * 0.2, fase = math.random() * 6.28 })
+  end
+  for _, p in ipairs(est.petalos) do
+    p.y = p.y + p.vel
+    local x = math.floor(p.x + math.sin(est.t * 0.08 + p.fase) * 2)
+    if p.y > H then p.y, p.x = math.random(-8, 0) + 0.0, math.random(1, W) + 0.0 end
+    poner(lz, W, H, math.floor(p.y), x, (est.t + math.floor(p.fase * 10)) % 16 < 8 and "*" or "•", "FondoCalido")
+  end
+end
+
+-- Fondo actual (el de tu perfil); "c" en el inicio lo cambia mientras lo ves
+local FONDO = { nombre = FONDOS[perfil.fondo or ""] and perfil.fondo or "lluvia", est = { t = 0 } }
+local function siguiente_fondo()
+  for i, n in ipairs(ORDEN_FONDOS) do
+    if n == FONDO.nombre then
+      FONDO.nombre = ORDEN_FONDOS[i % #ORDEN_FONDOS + 1]
+      break
+    end
+  end
+  FONDO.est = { t = 0 }
+end
+
 -- Logo: el de tu nombre (instalar.sh lo genera con figlet y lo guarda en perfil.lua)
 local logo = perfil.logo or (perfil.nombre and { perfil.nombre }) or {
   [[  ________    ___  __________  __    __ __]],
@@ -902,6 +1136,7 @@ local menu = {
       if vim.fn.filereadable(p.current()) == 1 then p.load()
       else vim.notify("No hay sesión guardada para esta carpeta") end
     end },
+  { "c", "Cambiar fondo",    function() siguiente_fondo(); vim.notify("Fondo: " .. FONDO.nombre .. " (el de siempre se elige con instalar.sh --perfil)") end },
   { "?", "Todos los atajos", function() Snacks.picker.keymaps() end },
   { "q", "Salir",            "<cmd>qa<cr>" },
 }
@@ -1200,7 +1435,6 @@ local function abrir_inicio(nuevo)
 
   local bloque, ancho, tam = nil, 0, ""
   local ns = vim.api.nvim_create_namespace("inicio")
-  local gotas = {}
   local timer = vim.uv.new_timer()
 
   local function cuadro()
@@ -1212,23 +1446,10 @@ local function abrir_inicio(nuevo)
     local lienzo = {}
     for r = 1, H do lienzo[r] = vacias(W) end
 
-    -- Lluvia
-    while #gotas < math.floor(W / 3) do
-      table.insert(gotas, { x = math.random(1, W), y = math.random(-H, 0) + 0.0,
-        vel = math.random(4, 12) / 10, largo = math.random(3, 7) })
-    end
-    for _, g in ipairs(gotas) do
-      g.y = g.y + g.vel
-      if g.y - g.largo > H then g.x, g.y = math.random(1, W), math.random(-10, 0) + 0.0 end
-      for i = 0, g.largo - 1 do
-        local r = math.floor(g.y) - i
-        if r >= 1 and r <= H and g.x <= W then
-          if i == 0 then lienzo[r][g.x] = { "|", "LluviaCabeza" }
-          elseif i < g.largo / 2 then lienzo[r][g.x] = { ":", "LluviaCola" }
-          else lienzo[r][g.x] = { ".", "LluviaFin" } end
-        end
-      end
-    end
+    -- Fondo animado (lluvia, montañas, ciudad o zen)
+    if FONDO.est.tam ~= W .. "x" .. H then FONDO.est = { t = 0, tam = W .. "x" .. H } end
+    FONDO.est.t = FONDO.est.t + 1
+    FONDOS[FONDO.nombre](lienzo, W, H, FONDO.est)
 
     -- Rehacer el bloque si cambió el tamaño de la ventana
     if tam ~= W .. "x" .. H then

@@ -101,6 +101,12 @@ PY
   TEMA="${TEMAS[$((r - 1))]}"
 
   echo
+  echo "    Fondo animado de la pantalla de inicio:"
+  echo "      1) Lluvia      2) Montañas de noche      3) Ciudad de noche      4) Jardín zen"
+  r=$(preguntar "    Número [1]: ")
+  case "$r" in 2) FONDO=montanas;; 3) FONDO=ciudad;; 4) FONDO=zen;; *) FONDO=lluvia;; esac
+
+  echo
   echo "    Second brain (notas en markdown que Claude lee y escribe, y que abres en Obsidian):"
   echo "      1) Crear uno nuevo"
   echo "      2) Ya tengo uno en un repo de git"
@@ -115,20 +121,22 @@ PY
   cat > "$PERFIL_ENV" <<EOF
 NOMBRE=$(printf '%q' "$NOMBRE")
 TEMA=$TEMA
+FONDO=$FONDO
 SB_MODO=$SB_MODO
 SB_URL=$(printf '%q' "$SB_URL")
 EOF
 fi
-ok "$NOMBRE · tema $TEMA · second brain: $SB_MODO"
+FONDO="${FONDO:-lluvia}"
+ok "$NOMBRE · tema $TEMA · fondo $FONDO · second brain: $SB_MODO"
 
 # Zona horaria (para el second brain)
 ZONA=$(timedatectl show -p Timezone --value 2>/dev/null || cat /etc/timezone 2>/dev/null || echo UTC)
 
 # perfil.lua para Neovim, con el logo de tu nombre hecho con figlet
 LOGO=$(figlet -f slant -w 300 "$NOMBRE" 2>/dev/null || echo "$NOMBRE")
-python3 - "$CONF/perfil.lua" "$NOMBRE" "$TEMA" "$LOGO" <<'PY'
+python3 - "$CONF/perfil.lua" "$NOMBRE" "$TEMA" "$LOGO" "$FONDO" <<'PY'
 import sys
-destino, nombre, tema, logo = sys.argv[1:5]
+destino, nombre, tema, logo, fondo = sys.argv[1:6]
 lineas = [l.rstrip() for l in logo.split("\n")]
 while lineas and not lineas[-1].strip(): lineas.pop()
 while lineas and not lineas[0].strip(): lineas.pop(0)
@@ -136,12 +144,12 @@ def lua(s): return "[==[" + s + "]==]"
 with open(destino, "w", encoding="utf-8") as f:
     f.write("-- Generado por instalar.sh (para cambiarlo: bash ~/.config/nvim/instalar.sh --perfil)\n")
     f.write("return {\n")
-    f.write(f"  nombre = {lua(nombre)},\n  tema = {lua(tema)},\n")
+    f.write(f"  nombre = {lua(nombre)},\n  tema = {lua(tema)},\n  fondo = {lua(fondo)},\n")
     f.write('  second_brain = "~/second-brain",\n  logo = {\n')
     for l in lineas: f.write(f"    {lua(l)},\n")
     f.write("  },\n}\n")
 PY
-ok "Neovim: logo de $NOMBRE y tema $TEMA"
+ok "Neovim: logo de $NOMBRE, tema $TEMA y fondo $FONDO"
 
 # Colores del tema para la terminal y el prompt
 eval "$(python3 - "$CONF/temas.json" "$TEMA" <<'PY'
