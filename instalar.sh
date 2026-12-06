@@ -12,6 +12,15 @@
 
 set -e
 
+# Con "curl | bash" el script llega por la entrada estándar, y cualquier programa que la
+# lea (cmd.exe en WSL, por ejemplo) se comería el resto. Se baja a un archivo y se vuelve
+# a correr desde ahí, con el teclado como entrada.
+if [ ! -t 0 ] && [ -z "${TLATOLK_ARCHIVO:-}" ]; then
+  tmp=$(mktemp /tmp/tlatolk-instalar.XXXXXX)
+  curl -fsSL https://raw.githubusercontent.com/Nullbylatolk/tlatolk-nvim/main/instalar.sh -o "$tmp"
+  TLATOLK_ARCHIVO=1 exec bash "$tmp" "$@" </dev/tty
+fi
+
 REPO_URL="https://github.com/Nullbylatolk/tlatolk-nvim"
 CONF="$HOME/.config/nvim"
 DATOS="$HOME/.config/tlatolk"          # tus respuestas y colores generados
@@ -34,7 +43,7 @@ ES_WSL=false
 grep -qi microsoft /proc/version 2>/dev/null && ES_WSL=true
 WIN_HOME=""   # tu carpeta de usuario de Windows vista desde WSL (/mnt/c/Users/...)
 if [ "$ES_WSL" = true ]; then
-  WIN_HOME=$(cd /mnt/c && wslpath "$(/mnt/c/Windows/System32/cmd.exe /c 'echo %USERPROFILE%' 2>/dev/null | tr -d '\r')" 2>/dev/null) || WIN_HOME=""
+  WIN_HOME=$(cd /mnt/c && wslpath "$(/mnt/c/Windows/System32/cmd.exe /c 'echo %USERPROFILE%' </dev/null 2>/dev/null | tr -d '\r')" 2>/dev/null) || WIN_HOME=""
 fi
 
 ARCH=$(uname -m)                      # x86_64 o aarch64
