@@ -1,0 +1,22 @@
+# Obsidian per-machine state
+.obsidian/workspace.json
+.obsidian/workspace-mobile.json
+.obsidian/cache
+.obsidian/graph.json
+.obsidian/plugins/*/data.json
+
+# Obsidian trash
+.trash/
+
+# System
+.DS_Store
+Thumbs.db
+
+# Editor state
+.vscode/
+.idea/
+
+# Secrets — NUNCA al repo
+.env
+.env.local
+*.local.md

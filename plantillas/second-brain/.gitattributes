@@ -1,0 +1,8 @@
+# Notas append-heavy con múltiples escritores: merge=union junta ambos lados
+# en vez de generar conflicto. Costo: alguna línea duplicada ocasional.
+06-LOG/Daily/*.md   merge=union
+07-PEOPLE/*.md      merge=union
+INBOX/**/*.md       merge=union
+
+# Line endings estables entre máquinas
+*.md text eol=lf

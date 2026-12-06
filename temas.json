@@ -1,0 +1,57 @@
+{
+  "base": {
+    "blue":   "#38bdf8",
+    "indigo": "#8b9cf7",
+    "green":  "#4ade80",
+    "red":    "#f87171"
+  },
+  "cyan": {
+    "nombre": "Cyan neón",
+    "bg": "#061a1f", "bg_alt": "#0b2730", "bg_sel": "#0f3a44", "bg_dim": "#04141a",
+    "acento": "#00e5ff", "acento2": "#14b8a6", "acento3": "#5eead4",
+    "fg": "#cdeff2", "muted": "#3b6b73", "comment": "#5a8a92", "punct": "#7fa9ae",
+    "contraste": "#f5c26b"
+  },
+  "violeta": {
+    "nombre": "Violeta",
+    "bg": "#130f1f", "bg_alt": "#1c1630", "bg_sel": "#2a2147", "bg_dim": "#0d0a16",
+    "acento": "#b48cff", "acento2": "#8b5cf6", "acento3": "#d8b4fe",
+    "fg": "#ece6ff", "muted": "#5d5278", "comment": "#7a6f98", "punct": "#a99cc9",
+    "contraste": "#f5c26b", "indigo": "#7dd3fc"
+  },
+  "verde": {
+    "nombre": "Verde menta",
+    "bg": "#07190f", "bg_alt": "#0c2618", "bg_sel": "#123a25", "bg_dim": "#04120a",
+    "acento": "#39ff88", "acento2": "#22c55e", "acento3": "#86efac",
+    "fg": "#d7f5e3", "muted": "#3c6b52", "comment": "#5a8a70", "punct": "#8fb8a0",
+    "contraste": "#f5c26b", "green": "#a3e635"
+  },
+  "ambar": {
+    "nombre": "Ámbar",
+    "bg": "#1a1408", "bg_alt": "#261d0c", "bg_sel": "#3a2c12", "bg_dim": "#120d05",
+    "acento": "#ffb020", "acento2": "#f59e0b", "acento3": "#fcd34d",
+    "fg": "#f5ead6", "muted": "#6b5a3a", "comment": "#8a7656", "punct": "#c2ab83",
+    "contraste": "#7dd3fc"
+  },
+  "rosa": {
+    "nombre": "Rosa",
+    "bg": "#1c0d16", "bg_alt": "#2a1322", "bg_sel": "#401c33", "bg_dim": "#13080f",
+    "acento": "#ff5fa2", "acento2": "#ec4899", "acento3": "#f9a8d4",
+    "fg": "#fbe4ef", "muted": "#6e4a5d", "comment": "#8f6a7d", "punct": "#c9a3b6",
+    "contraste": "#fcd34d"
+  },
+  "bosque": {
+    "nombre": "Verde bosque",
+    "bg": "#0d1410", "bg_alt": "#142019", "bg_sel": "#1f3326", "bg_dim": "#08100b",
+    "acento": "#6fbf73", "acento2": "#3f8f4f", "acento3": "#a3d9a5",
+    "fg": "#dfeadf", "muted": "#4a6352", "comment": "#6b8571", "punct": "#9fb5a5",
+    "contraste": "#e0b25c", "green": "#b5e48c"
+  },
+  "carmesi": {
+    "nombre": "Rojo carmesí",
+    "bg": "#170a0d", "bg_alt": "#231014", "bg_sel": "#3a161d", "bg_dim": "#10060a",
+    "acento": "#ff3b5c", "acento2": "#b91c3c", "acento3": "#ff8fa3",
+    "fg": "#f7e3e6", "muted": "#6b4249", "comment": "#8c6168", "punct": "#c49aa1",
+    "contraste": "#f5c26b", "red": "#ffb86b"
+  }
+}

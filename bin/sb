@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# sb: el second brain desde la terminal
+#
+#   sb          abre Neovim en la bóveda
+#   sb hoy      abre la nota del día (la crea con la plantilla si no existe)
+#   sb sync     guarda, trae y sube los cambios (lo corre solo cada 15 min).
+#               Solo git: para además procesar el INBOX usa /sync dentro de Claude.
+#   sb claude   abre Claude Code en la bóveda (lee su CLAUDE.md)
+#   sb estado   muestra qué cambió sin subir nada
+#
+# La bóveda vive en $SECOND_BRAIN (por defecto ~/second-brain).
+
+SB="${SECOND_BRAIN:-$HOME/second-brain}"
+[ -d "$SB/.git" ] || { echo "sb: no encuentro la bóveda en $SB (cámbiala con SECOND_BRAIN=...)"; exit 1; }
+
+case "${1:-abrir}" in
+  abrir)  cd "$SB" && exec nvim ;;
+  hoy)    cd "$SB" && exec nvim "+lua SB.hoy()" ;;
+  claude) cd "$SB" && exec claude ;;
+  estado) git -C "$SB" status --short ;;
+  sync)
+    cd "$SB" || exit 1
+    # Que no corran dos sync a la vez (el automático y uno a mano)
+    exec 9>"$SB/.git/sb-sync.lock"
+    command -v flock >/dev/null && { flock -n 9 || exit 0; }
+    git add -A
+    git diff --cached --quiet || git commit -qm "sync: local edits pre-pull $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+    # Igual que la skill /sync: commit primero, luego pull --rebase (nunca --autostash).
+    # Los daily logs se juntan solos con merge=union (.gitattributes).
+    if ! git pull --rebase -q origin main; then
+      git rebase --abort 2>/dev/null
+      echo "sb: conflicto al traer cambios; no se subió nada. Resuélvelo en $SB (o pídele a Claude /sync)."
+      exit 1
+    fi
+    git push -q 2>/dev/null || git push
+    ;;
+  *) sed -n '2,10p' "$0"; exit 1 ;;
+esac
